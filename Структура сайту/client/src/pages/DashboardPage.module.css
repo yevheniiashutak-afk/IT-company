@@ -2,135 +2,9 @@
   --ink: #eff3ed;
   min-height: 730px;
   display: grid;
-  grid-template-columns: 238px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   background: #f1f3ef;
   color: #253027;
-}
-
-.sidebar {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 27px 17px 20px;
-  background: #202a22;
-  color: #e9eee7;
-}
-
-.sidebarBrand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 9px 33px;
-  font-family: Manrope, sans-serif;
-  font-size: 0.98rem;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-}
-
-.brandMark {
-  width: 29px;
-  height: 29px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: #b9ec79;
-  color: #23311f;
-  font-family: Georgia, serif;
-  font-size: 1.35rem;
-  font-style: italic;
-}
-
-.sidebarPro {
-  display: block;
-  margin-top: 2px;
-  color: #98a393;
-  font-family: "DM Sans", sans-serif;
-  font-size: 0.5rem;
-  letter-spacing: 0.16em;
-}
-
-.menuLabel {
-  margin: 0 10px 11px;
-  color: #859184;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.menu {
-  display: grid;
-  gap: 5px;
-}
-
-.menu a {
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-inline: 11px;
-  border-radius: 5px;
-  color: #b4beb1;
-  font-size: 0.73rem;
-  transition:
-    color 150ms ease,
-    background 150ms ease;
-}
-
-.menu a > span {
-  width: 18px;
-  color: #9eaa99;
-  text-align: center;
-}
-
-.menu a:hover,
-.menu .menuActive {
-  background: #344235;
-  color: #f0f5ed;
-}
-
-.menu .menuActive > span {
-  color: #b9ec79;
-}
-
-.helpCard {
-  margin-top: auto;
-  padding: 15px;
-  border: 1px solid #3a493b;
-  border-radius: 6px;
-  background: #29352a;
-}
-
-.helpIcon {
-  width: 23px;
-  height: 23px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 13px;
-  border-radius: 50%;
-  background: #435542;
-  color: #c7eea1;
-  font-size: 0.72rem;
-}
-
-.helpCard strong {
-  font-size: 0.72rem;
-}
-
-.helpCard p {
-  margin: 5px 0 12px;
-  color: #a4b09f;
-  font-size: 0.65rem;
-}
-
-.helpCard a {
-  color: #c6ee9e;
-  font-size: 0.65rem;
-}
-
-.logout {
-  margin: 21px 9px 0;
-  color: #a4afa1;
-  font-size: 0.68rem;
 }
 
 .content {
@@ -268,7 +142,7 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 420px);
   gap: 13px;
 }
 
@@ -292,10 +166,6 @@
   letter-spacing: -0.06em;
 }
 
-.metric:nth-child(3) strong {
-  font-size: 1.5rem;
-}
-
 .metricNote {
   display: flex;
   align-items: center;
@@ -303,13 +173,6 @@
   margin-top: 5px;
   color: #7c8579;
   font-size: 0.61rem;
-}
-
-.greenDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #78a65e;
 }
 
 .metricIcon {
@@ -324,17 +187,9 @@
   font-size: 0.88rem;
 }
 
-.iconGreen {
-  background: #eaf2e4;
-  color: #60814c;
-}
 .iconBlue {
   background: #e6edf0;
   color: #66828e;
-}
-.iconYellow {
-  background: #f4f0df;
-  color: #998446;
 }
 
 .operations {
@@ -343,6 +198,20 @@
   border: 1px solid #e0e4dd;
   border-radius: 6px;
   background: #fafbf9;
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 4px 0 16px;
+}
+
+.emptyState p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.72rem;
 }
 
 .sectionHeader {
@@ -370,6 +239,59 @@
   color: #5a7e49;
   font-size: 0.65rem;
   font-weight: 700;
+}
+
+.serviceStatus,
+.serviceError {
+  margin: 0 0 16px;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+.serviceError {
+  color: #ff9a9a;
+}
+
+.serviceError button {
+  margin-left: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-soft);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.serviceList {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0 0 16px;
+  list-style: none;
+}
+
+.selectedService {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--heading);
+  font-size: 0.75rem;
+}
+
+.serviceCheck {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+  place-items: center;
+  border-radius: 6px;
+  background: #282343;
+  color: var(--accent-soft);
+  font-weight: 800;
 }
 
 .tableWrap {
@@ -526,10 +448,6 @@
 }
 
 @media (max-width: 980px) {
-  .dashboard {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
-
   .content {
     padding-inline: 23px;
   }
@@ -544,39 +462,6 @@
 }
 
 @media (max-width: 720px) {
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    min-height: initial;
-    padding: 13px 18px;
-  }
-
-  .sidebarBrand {
-    padding: 0 0 12px;
-  }
-
-  .menuLabel,
-  .helpCard,
-  .logout {
-    display: none;
-  }
-
-  .menu {
-    display: flex;
-    overflow-x: auto;
-    gap: 5px;
-  }
-
-  .menu a {
-    min-height: 37px;
-    flex: 0 0 auto;
-    gap: 7px;
-    padding-inline: 9px;
-    font-size: 0.65rem;
-  }
-
   .content {
     padding-inline: 17px;
   }
@@ -617,6 +502,11 @@
     flex-direction: column;
   }
 
+  .emptyState {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .operations {
     padding-inline: 11px;
   }
@@ -631,72 +521,6 @@
 .dashboard {
   background: var(--page);
   color: var(--heading);
-}
-
-.sidebar {
-  border-right: 1px solid var(--border);
-  background: #0d111a;
-  color: var(--heading);
-}
-
-.sidebarBrand {
-  color: var(--heading);
-}
-
-.brandMark {
-  background: var(--accent);
-  color: white;
-}
-
-.sidebarPro,
-.menuLabel {
-  color: var(--muted);
-}
-
-.menu a,
-.logout {
-  color: var(--text);
-}
-
-.menu a > span {
-  color: #8e98ad;
-}
-
-.menu a:hover,
-.menu .menuActive {
-  background: #282343;
-  color: white;
-}
-
-.menu .menuActive {
-  box-shadow: inset 3px 0 var(--accent-bright);
-}
-
-.menu .menuActive > span {
-  color: var(--accent-soft);
-}
-
-.helpCard {
-  border-color: #2d3548;
-  background: #121824;
-}
-
-.helpIcon {
-  background: #282343;
-  color: var(--accent-soft);
-}
-
-.helpCard strong {
-  color: var(--heading);
-}
-
-.helpCard p {
-  color: var(--text);
-}
-
-.helpCard a,
-.logout:hover {
-  color: var(--accent-soft);
 }
 
 .content {
@@ -800,15 +624,9 @@
   color: var(--accent-soft);
 }
 
-.iconGreen,
-.iconBlue,
-.iconYellow {
+.iconBlue {
   background: #282343;
   color: var(--accent-soft);
-}
-
-.greenDot {
-  background: #8f7dff;
 }
 
 .sectionHeader h2 {

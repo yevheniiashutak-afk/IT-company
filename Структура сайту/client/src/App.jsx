@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
-import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router-dom";
 import ConsultationModal from "./components/ConsultationModal.jsx";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Navbar.jsx";
+import useAuth from "./hooks/useAuth.js";
 import RegistrationModal from "./pages/AuthPage.jsx";
 import CalculatorPage from "./pages/CalculatorPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
@@ -13,9 +22,26 @@ import ServiceDetails from "./pages/ServiceDetails.jsx";
 
 function SiteLayout() {
   const [activeModal, setActiveModal] = useState(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem("isLoggedIn") === "true");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const { logout, verifySession } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+  }, []);
+
+  useEffect(() => {
+    verifySession()
+      .then((user) => setIsLoggedIn(Boolean(user)))
+      .catch(() => {
+        logout();
+        setIsLoggedIn(false);
+      })
+      .finally(() => setAuthChecked(true));
+  }, [logout, verifySession]);
 
   useEffect(() => {
     if (pathname !== "/") {
@@ -38,7 +64,7 @@ function SiteLayout() {
         onRegister={() => openModal("registration")}
         isLoggedIn={isLoggedIn}
         onLogout={() => {
-          localStorage.removeItem("isLoggedIn");
+          logout();
           setIsLoggedIn(false);
           navigate("/");
         }}
@@ -47,6 +73,9 @@ function SiteLayout() {
         context={{
           openConsultation: () => openModal("consultation"),
           openRegistration: () => openModal("registration"),
+          openLogin: () => openModal("login"),
+          authChecked,
+          isLoggedIn,
         }}
       />
       <Footer />
@@ -65,6 +94,16 @@ function SiteLayout() {
   );
 }
 
+function AuthenticatedDashboard() {
+  const { authChecked, isLoggedIn } = useOutletContext();
+
+  if (!authChecked) {
+    return <p>Перевіряємо сесію...</p>;
+  }
+
+  return isLoggedIn ? <DashboardPage /> : <Navigate to="/" replace />;
+}
+
 export default function App() {
   return (
     <Routes>
@@ -73,7 +112,7 @@ export default function App() {
         <Route path="services" element={<ServiceDetails />} />
         <Route path="calculator" element={<CalculatorPage />} />
         <Route path="faq" element={<FaqPage />} />
-        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="dashboard" element={<AuthenticatedDashboard />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
