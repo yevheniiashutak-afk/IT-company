@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import ServiceModal from "../components/ServiceModal.jsx";
+import useFetch from "../hooks/useFetch.js";
 import styles from "./HomePage.module.css";
 
 const services = [
   {
+    id: "sales-automation",
     number: "01",
     title: "Автоматизація продажів",
     icon: "↗",
@@ -12,6 +14,7 @@ const services = [
       "Налаштовуємо CRM і воронки продажів, об’єднуємо інформацію про клієнтів, автоматизуємо розподіл заявок та контроль роботи команди. Інтеграція телефонії й нагадувань допомагає не втрачати потенційних клієнтів і звільняє час менеджерів від рутинних задач.",
   },
   {
+    id: "accounting-implementation",
     number: "02",
     title: "Запровадження обліку",
     icon: "◫",
@@ -19,6 +22,7 @@ const services = [
       "Впорядковуємо облік товарів, закупівель, залишків і фінансових операцій. Налаштовуємо єдину систему даних та звітів, щоб команда бачила актуальну інформацію й могла швидше ухвалювати рішення.",
   },
   {
+    id: "lighting",
     number: "03",
     title: "Світлотехніка",
     icon: "✳",
@@ -26,6 +30,7 @@ const services = [
       "Підбираємо та впроваджуємо рішення зі світлотехніки відповідно до задач вашого простору. Допомагаємо спланувати освітлення, узгодити обладнання та організувати його інтеграцію в робочі процеси.",
   },
   {
+    id: "system-integration",
     number: "04",
     title: "Інтеграція систем",
     icon: "⌘",
@@ -33,6 +38,7 @@ const services = [
       "З’єднуємо CRM, сайт, служби доставки, платіжні системи та облік через API. Дані передаються між сервісами автоматично, що зменшує кількість ручного введення й помилок.",
   },
   {
+    id: "analytics-reporting",
     number: "05",
     title: "Аналітика та звітність",
     icon: "▥",
@@ -40,6 +46,7 @@ const services = [
       "Створюємо зрозумілі звіти та об’єднуємо ключові показники з різних систем. Допомагаємо відстежувати продажі, фінанси й ефективність процесів, щоб рішення ґрунтувалися на актуальних даних.",
   },
   {
+    id: "technical-support",
     number: "06",
     title: "Технічна підтримка",
     icon: "◉",
@@ -57,8 +64,36 @@ const steps = [
 ];
 
 export default function HomePage() {
-  const { openConsultation } = useOutletContext();
+  const { openConsultation, openLogin, isLoggedIn, authChecked } = useOutletContext();
+  const { request, loading, error } = useFetch();
   const [selectedService, setSelectedService] = useState(null);
+  const [selectionMessage, setSelectionMessage] = useState(null);
+
+  const selectService = async (service) => {
+    setSelectionMessage(null);
+
+    if (!authChecked) {
+      return;
+    }
+
+    if (!isLoggedIn) {
+      sessionStorage.setItem("pendingServiceId", service.id);
+      setSelectedService(null);
+      openLogin();
+      return;
+    }
+
+    try {
+      const result = await request({
+        url: "/services",
+        method: "POST",
+        data: { serviceId: service.id },
+      });
+      setSelectionMessage(result.message);
+    } catch {
+      // The hook exposes the request error for display in the service dialog.
+    }
+  };
 
   return (
     <main>
@@ -142,7 +177,10 @@ export default function HomePage() {
               <p>Дізнайтесь, як це рішення допоможе вашій команді працювати ефективніше.</p>
               <button
                 className={styles.cardLink}
-                onClick={() => setSelectedService(service)}
+                onClick={() => {
+                  setSelectionMessage(null);
+                  setSelectedService(service);
+                }}
                 type="button"
               >
                 Детальніше <span aria-hidden="true">↗</span>
@@ -271,7 +309,14 @@ export default function HomePage() {
         </button>
       </section>
       {selectedService && (
-        <ServiceModal service={selectedService} onClose={() => setSelectedService(null)} />
+        <ServiceModal
+          service={selectedService}
+          onClose={() => setSelectedService(null)}
+          onSelect={() => selectService(selectedService)}
+          selecting={loading || !authChecked}
+          selectionMessage={selectionMessage}
+          selectionError={error}
+        />
       )}
     </main>
   );

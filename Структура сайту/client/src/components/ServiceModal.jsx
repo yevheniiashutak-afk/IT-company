@@ -1,7 +1,14 @@
 import { useEffect } from "react";
 import styles from "./ServiceModal.module.css";
 
-export default function ServiceModal({ service, onClose }) {
+export default function ServiceModal({
+  service,
+  onClose,
+  onSelect,
+  selecting,
+  selectionMessage,
+  selectionError,
+}) {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") onClose();
@@ -38,6 +45,24 @@ export default function ServiceModal({ service, onClose }) {
         <p className={styles.description} id="service-modal-description">
           {service.description}
         </p>
+        <button
+          className={styles.selectButton}
+          onClick={onSelect}
+          type="button"
+          disabled={selecting}
+        >
+          {selecting ? "Зачекайте..." : "Обрати послугу"}
+        </button>
+        {selectionMessage && (
+          <p className={styles.successMessage} role="status">
+            {selectionMessage}
+          </p>
+        )}
+        {selectionError && (
+          <p className={styles.errorMessage} role="alert">
+            {selectionError}
+          </p>
+        )}
       </section>
     </div>
   );

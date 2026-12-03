@@ -65,6 +65,37 @@
   line-height: 1.8;
 }
 
+.selectButton {
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #6c5ce7;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.selectButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.successMessage,
+.errorMessage {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+}
+
+.successMessage {
+  color: #18764b;
+}
+
+.errorMessage {
+  color: #b42318;
+}
+
 @media (max-width: 600px) {
   .backdrop {
     padding: 16px;
