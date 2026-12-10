@@ -1,7 +1,11 @@
+import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import useFetch from "../hooks/useFetch.js";
 import styles from "./ServiceDetailsPage.module.css";
 
 const services = [
   {
+    id: "sales-automation",
     name: "Автоматизація продажів",
     description:
       "Налаштування воронок, карток клієнтів, розмежування прав, підключення IP-телефонії.",
@@ -9,6 +13,7 @@ const services = [
     price: "від $500",
   },
   {
+    id: "api-integrations",
     name: "Інтеграція сервісів (API)",
     description:
       "Зв'язок CRM/сайту з Новою Поштою/Meest, Monobank/LiqPay, Checkbox/Вчасно, Prom/Rozetka.",
@@ -16,12 +21,14 @@ const services = [
     price: "від $200",
   },
   {
+    id: "inventory-finance",
     name: "Склад та фінанси",
     description: "Оцифровка залишків, собівартості, закупівель, касових операцій, звіти.",
     timeline: "7–14 днів",
     price: "від $650",
   },
   {
+    id: "chatbots",
     name: "Розумні чат-боти",
     description:
       "Бот у Telegram/Viber для прийому замовлень, онлайн-запису, нагадувань та розсилок.",
@@ -29,18 +36,21 @@ const services = [
     price: "від $350",
   },
   {
+    id: "websites",
     name: "Сайти",
     description: "Landing Page або інтернет-магазин із готовими інтеграціями до CRM та складу.",
     timeline: "10–20 днів",
     price: "від $900",
   },
   {
+    id: "document-automation",
     name: "Авто-документообіг",
     description: "Автоматична генерація ТТН, рахунків, актів та накладних в 1 клік із шаблонів.",
     timeline: "3–5 днів",
     price: "від $300",
   },
   {
+    id: "audit-specification",
     name: "Аудит та розробка ТЗ",
     description: "Аналіз бізнес-процесів «як є» -> «як має бути», складання детальної схеми та ТЗ.",
     timeline: "2–4 дні",
@@ -50,6 +60,7 @@ const services = [
 
 const packages = [
   {
+    id: "package-express-start",
     name: "Express Start",
     price: "$850",
     features: [
@@ -60,6 +71,7 @@ const packages = [
     ],
   },
   {
+    id: "package-business-pro",
     name: "Business Pro",
     price: "$2,400",
     featured: true,
@@ -73,6 +85,7 @@ const packages = [
     ],
   },
   {
+    id: "package-custom-enterprise",
     name: "Custom Enterprise",
     price: "$5,000",
     features: ["Кастомна ERP/B2B-система з нуля", "AI-модулі аналітики", "Виділена Senior-команда"],
@@ -80,6 +93,29 @@ const packages = [
 ];
 
 export default function ServiceDetails() {
+  const { isAuthenticated, openLogin } = useOutletContext();
+  const { request, loading, error } = useFetch();
+  const [message, setMessage] = useState(null);
+
+  const selectService = async (serviceId) => {
+    setMessage(null);
+
+    if (!isAuthenticated) {
+      openLogin();
+      return;
+    }
+
+    const result = await request({
+      url: "/services",
+      method: "POST",
+      data: { serviceId },
+    });
+
+    if (result) {
+      setMessage(result.message);
+    }
+  };
+
   return (
     <main className={styles.page}>
       <section className={styles.servicesSection} aria-labelledby="services-title">
@@ -90,6 +126,14 @@ export default function ServiceDetails() {
             Автоматизуємо процеси, інтегруємо сервіси та створюємо рішення для вашої команди.
           </p>
         </div>
+        {(error || message) && (
+          <p
+            className={error ? styles.selectionError : styles.selectionSuccess}
+            role={error ? "alert" : "status"}
+          >
+            {error || message}
+          </p>
+        )}
         <div className={styles.serviceGrid}>
           {services.map((service, index) => (
             <article className={styles.serviceCard} key={service.name}>
@@ -106,6 +150,14 @@ export default function ServiceDetails() {
                   <strong>{service.price}</strong>
                 </div>
               </div>
+              <button
+                className={styles.selectButton}
+                type="button"
+                disabled={loading}
+                onClick={() => selectService(service.id)}
+              >
+                {loading ? "Зачекайте..." : "Обрати послугу"}
+              </button>
             </article>
           ))}
         </div>
@@ -133,6 +185,14 @@ export default function ServiceDetails() {
                   </li>
                 ))}
               </ul>
+              <button
+                className={styles.selectButton}
+                type="button"
+                disabled={loading}
+                onClick={() => selectService(bundle.id)}
+              >
+                {loading ? "Зачекайте..." : "Обрати пакет"}
+              </button>
             </article>
           ))}
         </div>
