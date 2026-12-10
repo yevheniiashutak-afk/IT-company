@@ -27,9 +27,11 @@ export default function Navbar({ onConsultation, onLogin, onRegister, isLoggedIn
           <Link to="/faq" className={activeClass("/faq")}>
             FAQ
           </Link>
-          <Link to="/dashboard" className={activeClass("/dashboard")}>
-            Кабінет
-          </Link>
+          {isLoggedIn && (
+            <Link to="/dashboard" className={activeClass("/dashboard")}>
+              Кабінет
+            </Link>
+          )}
         </nav>
         <div className={styles.actions}>
           <button className={styles.consultButton} onClick={onConsultation} type="button">
