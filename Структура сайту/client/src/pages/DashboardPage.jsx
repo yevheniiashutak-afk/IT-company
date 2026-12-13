@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
+import useFetch from "../hooks/useFetch.js";
 import styles from "./DashboardPage.module.css";
 
 const transactions = [
@@ -8,44 +9,24 @@ const transactions = [
   ["01 жовт. 2026", "Оплата підписки", "AutoSoft Pro", "Завершено", "₴ 1 490"],
 ];
 
-const menuItems = [
-  ["▦", "Огляд", true],
-  ["◷", "Операції", false],
-  ["◇", "Мої послуги", false],
-  ["⚙", "Налаштування", false],
-];
-
 export default function DashboardPage() {
+  const { isAuthenticated, user, openLogin } = useOutletContext();
+  const {
+    data: servicesData,
+    loading: servicesLoading,
+    error: servicesError,
+  } = useFetch(isAuthenticated ? "/services/mine" : null);
+  const displayName = user?.name?.trim() || user?.email || "Користувач";
+  const firstName = displayName.split(/\s+/)[0];
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
   return (
     <main className={styles.dashboard}>
-      <aside className={styles.sidebar}>
-        <div className={styles.sidebarBrand}>
-          <span className={styles.brandMark}>a</span>
-          <span>
-            AutoSoft<span className={styles.sidebarPro}> CLIENT</span>
-          </span>
-        </div>
-        <p className={styles.menuLabel}>КАБІНЕТ</p>
-        <nav className={styles.menu} aria-label="Меню кабінету">
-          {menuItems.map(([icon, label, active]) => (
-            <a className={active ? styles.menuActive : ""} href="#overview" key={label}>
-              <span aria-hidden="true">{icon}</span>
-              {label}
-            </a>
-          ))}
-        </nav>
-        <div className={styles.helpCard}>
-          <span className={styles.helpIcon}>?</span>
-          <strong>Потрібна допомога?</strong>
-          <p>Наша команда на зв’язку.</p>
-          <Link to="/faq">
-            Відкрити довідку <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-        <Link className={styles.logout} to="/">
-          ← На сайт AutoSoft
-        </Link>
-      </aside>
       <section className={styles.content} id="overview">
         <header className={styles.topbar}>
           <div className={styles.pageTitle}>Особистий кабінет</div>
@@ -53,9 +34,10 @@ export default function DashboardPage() {
             <span className={styles.notification} aria-label="Сповіщення">
               ♧<i />
             </span>
-            <span className={styles.userAvatar}>АК</span>
+            <span className={styles.userAvatar}>{initials}</span>
             <span className={styles.userName}>
-              Андрій Коваленко<small>Власник акаунта</small>
+              {displayName}
+              <small>Власник акаунта</small>
             </span>
             <span className={styles.userArrow} aria-hidden="true">
               ⌄
@@ -66,7 +48,7 @@ export default function DashboardPage() {
           <div>
             <p className={styles.date}>СУБОТА, 17 ЖОВТНЯ 2026</p>
             <h1>
-              Доброго дня, Андрію <span>✳</span>
+              Доброго дня, {firstName} <span>✳</span>
             </h1>
             <p>Ось короткий огляд вашого облікового запису.</p>
           </div>
@@ -76,29 +58,49 @@ export default function DashboardPage() {
         </div>
         <div className={styles.metrics}>
           <article className={styles.metric}>
-            <span className={styles.metricLabel}>ДОСТУПНИЙ БАЛАНС</span>
-            <strong>
-              24,850.00 <small>грн</small>
-            </strong>
-            <span className={styles.metricNote}>
-              <i className={styles.greenDot} />
-              Баланс акаунта
-            </span>
-            <span className={`${styles.metricIcon} ${styles.iconGreen}`}>₴</span>
-          </article>
-          <article className={styles.metric}>
-            <span className={styles.metricLabel}>АКТИВНІ ПОСЛУГИ</span>
-            <strong>03</strong>
-            <span className={styles.metricNote}>Усі працюють</span>
-            <span className={`${styles.metricIcon} ${styles.iconBlue}`}>◷</span>
-          </article>
-          <article className={styles.metric}>
             <span className={styles.metricLabel}>ЗАВДАННЯ В РОБОТІ</span>
             <strong>07</strong>
             <span className={styles.metricNote}>2 очікують на вас</span>
             <span className={`${styles.metricIcon} ${styles.iconYellow}`}>◷</span>
           </article>
         </div>
+        <section className={styles.myServices} aria-labelledby="my-services-title">
+          <div className={styles.myServicesHeader}>
+            <div>
+              <h2 id="my-services-title">Мої вибрані послуги</h2>
+              <p>Послуги та пакети, збережені у вашому обліковому записі.</p>
+            </div>
+          </div>
+          {!isAuthenticated ? (
+            <div className={styles.servicesMessage}>
+              <p>Увійдіть, щоб переглянути вибрані послуги.</p>
+              <button type="button" onClick={openLogin}>
+                Увійти
+              </button>
+            </div>
+          ) : servicesLoading ? (
+            <p className={styles.servicesMessage}>Завантаження послуг...</p>
+          ) : servicesError ? (
+            <p className={styles.servicesError} role="alert">
+              {servicesError}
+            </p>
+          ) : servicesData?.services?.length ? (
+            <ul className={styles.serviceList}>
+              {servicesData.services.map((service) => (
+                <li className={styles.serviceItem} key={service.id}>
+                  <strong>{service.name}</strong>
+                  {service.createdAt && (
+                    <small>Додано {new Date(service.createdAt).toLocaleDateString("uk-UA")}</small>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.servicesMessage}>
+              Ви ще не вибрали послуг. Перегляньте <Link to="/services">каталог послуг</Link>.
+            </p>
+          )}
+        </section>
         <section className={styles.operations}>
           <div className={styles.sectionHeader}>
             <div>
@@ -139,31 +141,6 @@ export default function DashboardPage() {
               </tbody>
             </table>
           </div>
-        </section>
-        <section className={styles.bottomCards}>
-          <article className={styles.planCard}>
-            <div>
-              <span className={styles.planTag}>НАСТУПНИЙ ПЛАТІЖ</span>
-              <span className={styles.planStatus}>● ЗАПЛАНОВАНО</span>
-            </div>
-            <h2>₴ 1 490 · AutoSoft Pro</h2>
-            <p>Наступна оплата — 01 листопада 2026</p>
-            <div className={styles.planProgress}>
-              <span />
-            </div>
-            <small>Використано 68% доступних ресурсів</small>
-          </article>
-          <article className={styles.nextCard}>
-            <span className={styles.nextIcon}>✳</span>
-            <div>
-              <span className={styles.planTag}>НАСТУПНИЙ КРОК</span>
-              <h2>Завершіть налаштування профілю</h2>
-              <p>Додайте дані компанії, щоб отримати більше від AutoSoft.</p>
-            </div>
-            <a href="#profile" aria-label="Перейти до налаштувань">
-              ↗
-            </a>
-          </article>
         </section>
       </section>
     </main>

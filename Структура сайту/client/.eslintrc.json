@@ -24,6 +24,17 @@
       "version": "detect"
     }
   },
+  "overrides": [
+    {
+      "files": ["cypress/**/*.cy.js"],
+      "env": {
+        "mocha": true
+      },
+      "globals": {
+        "cy": "readonly"
+      }
+    }
+  ],
   "rules": {
     "react/prop-types": "off",
     "react/react-in-jsx-scope": "off",
