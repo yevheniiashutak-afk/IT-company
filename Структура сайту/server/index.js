@@ -4,10 +4,12 @@ import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import mysql from "mysql2/promise";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 dotenv.config();
 
-const app = express();
+export const app = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET;
 const SERVICE_CATALOG = new Map([
@@ -234,4 +236,9 @@ async function startServer() {
   }
 }
 
-startServer();
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  startServer();
+}

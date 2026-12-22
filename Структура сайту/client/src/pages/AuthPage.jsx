@@ -4,19 +4,45 @@ import styles from "./AuthPage.module.css";
 
 export default function RegistrationModal({
   onClose,
-  onAuthenticated,
+  onAuthenticate,
   onSwitchMode,
   isLogin = false,
 }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    localStorage.setItem("isLoggedIn", "true");
-    onAuthenticated();
-    onClose();
-    navigate("/dashboard");
+    setError(null);
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("name");
+    const email = formData.get("email");
+    const password = formData.get("password");
+    const confirmPassword = formData.get("confirmPassword");
+
+    if (!isLogin && password !== confirmPassword) {
+      setError("Паролі не збігаються.");
+      return;
+    }
+
+    const credentials = isLogin ? { email, password } : { name, email, password };
+
+    setLoading(true);
+    try {
+      await onAuthenticate(credentials);
+      onClose();
+      navigate("/dashboard");
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          requestError.message ||
+          "Не вдалося виконати запит.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -122,14 +148,23 @@ export default function RegistrationModal({
                 <span>Погоджуюся з умовами використання та політикою конфіденційності.</span>
               </label>
             )}
-            <button type="submit">
-              {isLogin ? "Увійти" : "Зареєструватися"} <span aria-hidden="true">↗</span>
+            {error && (
+              <p className={styles.formError} role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" disabled={loading}>
+              {loading ? "Зачекайте..." : isLogin ? "Увійти" : "Зареєструватися"}{" "}
+              {!loading && <span aria-hidden="true">↗</span>}
             </button>
             <p className={styles.signIn}>
               {isLogin ? "Ще не маєте акаунта?" : "Уже маєте акаунт?"}{" "}
               <button
                 className={styles.authToggle}
-                onClick={() => onSwitchMode(isLogin ? "registration" : "login")}
+                onClick={() => {
+                  setError(null);
+                  onSwitchMode(isLogin ? "registration" : "login");
+                }}
                 type="button"
               >
                 {isLogin ? "Зареєструватися" : "Увійти"}

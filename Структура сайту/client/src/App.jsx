@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router-dom";
 import ConsultationModal from "./components/ConsultationModal.jsx";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Navbar.jsx";
@@ -10,10 +18,11 @@ import FaqPage from "./pages/FaqPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ServiceDetails from "./pages/ServiceDetails.jsx";
+import useAuth from "./hooks/useAuth.js";
 
 function SiteLayout() {
   const [activeModal, setActiveModal] = useState(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem("isLoggedIn") === "true");
+  const { user, isAuthenticated, loading: authLoading, login, register, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -36,10 +45,9 @@ function SiteLayout() {
         onConsultation={() => openModal("consultation")}
         onLogin={() => openModal("login")}
         onRegister={() => openModal("registration")}
-        isLoggedIn={isLoggedIn}
+        isLoggedIn={isAuthenticated}
         onLogout={() => {
-          localStorage.removeItem("isLoggedIn");
-          setIsLoggedIn(false);
+          logout();
           navigate("/");
         }}
       />
@@ -47,6 +55,10 @@ function SiteLayout() {
         context={{
           openConsultation: () => openModal("consultation"),
           openRegistration: () => openModal("registration"),
+          openLogin: () => openModal("login"),
+          isAuthenticated,
+          authLoading,
+          user,
         }}
       />
       <Footer />
@@ -57,12 +69,23 @@ function SiteLayout() {
         <RegistrationModal
           isLogin={activeModal === "login"}
           onClose={() => setActiveModal(null)}
-          onAuthenticated={() => setIsLoggedIn(true)}
+          onAuthenticate={activeModal === "login" ? login : register}
           onSwitchMode={(mode) => setActiveModal(mode)}
         />
       )}
     </>
   );
+}
+
+function RequireAuth() {
+  const context = useOutletContext();
+  const { isAuthenticated, authLoading } = context;
+
+  if (authLoading) {
+    return <main role="status">Перевіряємо авторизацію...</main>;
+  }
+
+  return isAuthenticated ? <Outlet context={context} /> : <Navigate to="/" replace />;
 }
 
 export default function App() {
@@ -73,7 +96,9 @@ export default function App() {
         <Route path="services" element={<ServiceDetails />} />
         <Route path="calculator" element={<CalculatorPage />} />
         <Route path="faq" element={<FaqPage />} />
-        <Route path="dashboard" element={<DashboardPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="dashboard" element={<DashboardPage />} />
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

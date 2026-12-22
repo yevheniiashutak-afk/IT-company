@@ -1,6 +1,24 @@
+import useFetch from "../hooks/useFetch.js";
 import styles from "./ConsultationModal.module.css";
 
 export default function ConsultationModal({ onClose }) {
+  const { loading, error, data, request } = useFetch();
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const result = await request({
+      url: "/consultation",
+      method: "POST",
+      data: Object.fromEntries(formData.entries()),
+    });
+
+    if (result) {
+      form.reset();
+    }
+  };
+
   return (
     <div
       className={styles.backdrop}
@@ -26,7 +44,7 @@ export default function ConsultationModal({ onClose }) {
         <p className={styles.description}>
           Розкажіть коротко про свою задачу — ми зв’яжемося та підкажемо, з чого почати.
         </p>
-        <form className={styles.form} onSubmit={(event) => event.preventDefault()}>
+        <form className={styles.form} onSubmit={handleSubmit}>
           <label htmlFor="consult-name">Ваше ім’я</label>
           <input id="consult-name" name="name" autoComplete="name" placeholder="Ім’я" required />
           <label htmlFor="consult-email">Робочий email</label>
@@ -58,13 +76,24 @@ export default function ConsultationModal({ onClose }) {
           <label htmlFor="consult-topic">Повідомлення</label>
           <textarea
             id="consult-topic"
-            name="topic"
+            name="message"
             rows="3"
             placeholder="Коротко опишіть вашу задачу"
             required
           />
-          <button className={styles.submit} type="submit">
-            Відправити заявку <span aria-hidden="true">↗</span>
+          {error && (
+            <p className={styles.formError} role="alert">
+              {error}
+            </p>
+          )}
+          {data?.message && (
+            <p className={styles.formSuccess} role="status">
+              {data.message}
+            </p>
+          )}
+          <button className={styles.submit} type="submit" disabled={loading}>
+            {loading ? "Надсилаємо..." : "Відправити заявку"}
+            {!loading && <span aria-hidden="true">↗</span>}
           </button>
         </form>
       </section>

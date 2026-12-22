@@ -128,6 +128,42 @@
   font-weight: 750;
 }
 
+.selectButton {
+  min-height: 40px;
+  margin-top: 18px;
+  border: 1px solid rgb(96 165 250 / 55%);
+  border-radius: 6px;
+  background: rgb(37 99 235 / 18%);
+  color: #dbeafe;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.selectButton:hover:not(:disabled) {
+  background: rgb(37 99 235 / 38%);
+}
+
+.selectButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.selectionError,
+.selectionSuccess {
+  width: fit-content;
+  margin: -20px auto 28px;
+  font-size: 0.78rem;
+}
+
+.selectionError {
+  color: #fda29b;
+}
+
+.selectionSuccess {
+  color: #86efac;
+}
+
 .packagesSection {
   margin-top: 102px;
   padding-top: 70px;
